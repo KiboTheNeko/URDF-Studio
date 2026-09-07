@@ -1,0 +1,304 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="URDF_Convert_Body_with_leg">
+    <link name="Encloser_FRAME">
+        <inertial>
+            <origin xyz="-0.06054701011715245 0.09166228066461633 -0.026992118560872684" rpy="0.0 0.0 0.0" />
+            <mass value="9.195447360524584" />
+            <inertia ixx="0.19984295549502817" iyy="0.2113351987602737" izz="0.03199158889057818" ixy="-1.0423153818002462e-05" iyz="0.0019438494598662745" ixz="0.0009199371406249518" />
+        </inertial>
+        <visual name="Encloser_FRAME_visual">
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 -0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/Encloser_FRAME.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="Encloser_FRAME_collision">
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 -0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/Encloser_FRAME.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="Pieza8-1">
+        <inertial>
+            <origin xyz="0.023389001369036103 -3.543377206346419e-08 -0.02737863848581245" rpy="0.0 0.0 0.0" />
+            <mass value="0.4976439784191668" />
+            <inertia ixx="0.0003312152394036804" iyy="0.00043049517258159076" izz="0.00019512798312456528" ixy="1.0222080230650726e-10" iyz="6.059970957059173e-08" ixz="-2.4046668240838774e-06" />
+        </inertial>
+        <visual name="Pieza8-1_visual">
+            <origin xyz="-0.18058821008757825 0.09000000002022417 -0.16499108949852878" rpy="-3.141592653589788 1.5707963267948388 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-1.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="Pieza8-1_collision">
+            <origin xyz="-0.18058821008757825 0.09000000002022417 -0.16499108949852878" rpy="-3.141592653589788 1.5707963267948388 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-1.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="Pieza8-2">
+        <inertial>
+            <origin xyz="0.02338900136903847 -3.54337719957205e-08 -0.02737863848580972" rpy="0.0 0.0 0.0" />
+            <mass value="0.06339413737823703" />
+            <inertia ixx="4.219302412785536e-05" iyy="5.4840149373446605e-05" izz="2.4857067913958904e-05" ixy="1.3021757998060127e-11" iyz="7.719708225352585e-09" ixz="-3.063269839594308e-07" />
+        </inertial>
+        <visual name="Pieza8-2_visual">
+            <origin xyz="0.059479375956387345 0.09000200002022503 0.17562996093094335" rpy="-8.209222564734663e-16 1.5707963267948675 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-2.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="Pieza8-2_collision">
+            <origin xyz="0.059479375956387345 0.09000200002022503 0.17562996093094335" rpy="-8.209222564734663e-16 1.5707963267948675 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-2.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="Pieza8-3">
+        <inertial>
+            <origin xyz="0.02338900136903834 -3.5433772022140864e-08 -0.027378638485809657" rpy="0.0 0.0 0.0" />
+            <mass value="0.06339413737823756" />
+            <inertia ixx="4.219302412785601e-05" iyy="5.4840149373447486e-05" izz="2.4857067913959818e-05" ixy="1.3021758147633386e-11" iyz="7.719708225291474e-09" ixz="-3.063269839592594e-07" />
+        </inertial>
+        <visual name="Pieza8-3_visual">
+            <origin xyz="0.059983169515126625 0.09000000002022375 -0.21489459736986372" rpy="-3.1415926535897927 -1.5707963267948835 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-3.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="Pieza8-3_collision">
+            <origin xyz="0.059983169515126625 0.09000000002022375 -0.21489459736986372" rpy="-3.1415926535897927 -1.5707963267948835 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-3.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="Pieza8-3-1">
+        <inertial>
+            <origin xyz="0.02338900136903828 -3.5433772044053997e-08 -0.027378638485809303" rpy="0.0 0.0 0.0" />
+            <mass value="0.06339413737823828" />
+            <inertia ixx="4.219302412785581e-05" iyy="5.4840149373446877e-05" izz="2.4857067913959215e-05" ixy="1.3021758106427291e-11" iyz="7.719708225217897e-09" ixz="-3.063269839592165e-07" />
+        </inertial>
+        <visual name="Pieza8-3-1_visual">
+            <origin xyz="-0.18241143039942453 0.09000000002022372 0.17750000254468737" rpy="3.1415926535897927 1.5707963267948857 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-3-1.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="Pieza8-3-1_collision">
+            <origin xyz="-0.18241143039942453 0.09000000002022372 0.17750000254468737" rpy="3.1415926535897927 1.5707963267948857 0" />
+            <geometry>
+                <mesh filename="meshes/Pieza8-3-1.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="servo_STL_Servo_Pieza8">
+        <inertial>
+            <origin xyz="0.023312629323114144 -3.9867133742548483e-08 -0.03206055423527012" rpy="0.0 0.0 0.0" />
+            <mass value="0.05635056227344299" />
+            <inertia ixx="2.9534411817688436e-05" iyy="3.798601891205511e-05" izz="1.9519011578109227e-05" ixy="1.3187905083704638e-11" iyz="7.730227618859614e-09" ixz="-1.2497899087045064e-07" />
+        </inertial>
+        <visual name="servo_STL_Servo_Pieza8_visual">
+            <origin xyz="0.1296913087528541 -0.09800000027780006 -0.24778064388202886" rpy="-1.5707963267948977 1.278717939818831e-14 -3.1415926535897922" />
+            <geometry>
+                <mesh filename="meshes/servo_STL_Servo_Pieza8.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="servo_STL_Servo_Pieza8_collision">
+            <origin xyz="0.1296913087528541 -0.09800000027780006 -0.24778064388202886" rpy="-1.5707963267948977 1.278717939818831e-14 -3.1415926535897922" />
+            <geometry>
+                <mesh filename="meshes/servo_STL_Servo_Pieza8.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="servo_STL-1_Servo-1_Pieza8-4">
+        <inertial>
+            <origin xyz="0.023312629323114117 -3.9867133709962054e-08 -0.032060554235269906" rpy="0.0 0.0 0.0" />
+            <mass value="0.05635056227344299" />
+            <inertia ixx="2.9534411817688368e-05" iyy="3.798601891205493e-05" izz="1.951901157810996e-05" ixy="1.3187905612122913e-11" iyz="7.730227618394983e-09" ixz="-1.2497899087056187e-07" />
+        </inertial>
+        <visual name="servo_STL-1_Servo-1_Pieza8-4_visual">
+            <origin xyz="-0.2521195696371507 -0.09800000027779952 0.2103860490568543" rpy="1.5707963267948908 8.395610216018853e-15 1.2795618514402952e-16" />
+            <geometry>
+                <mesh filename="meshes/servo_STL-1_Servo-1_Pieza8-4.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="servo_STL-1_Servo-1_Pieza8-4_collision">
+            <origin xyz="-0.2521195696371507 -0.09800000027779952 0.2103860490568543" rpy="1.5707963267948908 8.395610216018853e-15 1.2795618514402952e-16" />
+            <geometry>
+                <mesh filename="meshes/servo_STL-1_Servo-1_Pieza8-4.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="servo_STL2_Servo-2_Pieza8-5">
+        <inertial>
+            <origin xyz="0.023312629323114054 -3.986713373661819e-08 -0.03206055423526997" rpy="0.0 0.0 0.0" />
+            <mass value="0.05635056227344299" />
+            <inertia ixx="2.9534411817687894e-05" iyy="3.798601891205435e-05" izz="1.9519011578109132e-05" ixy="1.3187906117744362e-11" iyz="7.730227618643314e-09" ixz="-1.249789908704045e-07" />
+        </inertial>
+        <visual name="servo_STL2_Servo-2_Pieza8-5_visual">
+            <origin xyz="0.12668751519411425 -0.09799800027779763 0.20844391441878365" rpy="-1.5707963267948686 4.002473016429486e-15 -3.141592653589792" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_Servo-2_Pieza8-5.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="servo_STL2_Servo-2_Pieza8-5_collision">
+            <origin xyz="0.12668751519411425 -0.09799800027779763 0.20844391441878365" rpy="-1.5707963267948686 4.002473016429486e-15 -3.141592653589792" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_Servo-2_Pieza8-5.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="servo_STL2_HIP-2">
+        <inertial>
+            <origin xyz="0.022751351194071425 -0.02219521249436772 0.0031437537524858427" rpy="2.0555501778310662e-79 -0.0 0.0" />
+            <mass value="0.5952117062391772" />
+            <inertia ixx="0.0005751961542364951" iyy="0.00030643450976704234" izz="0.0005875211007244363" ixy="1.8545429082222894e-05" iyz="4.817703428651345e-06" ixz="-2.6168124158406437e-06" />
+        </inertial>
+        <visual name="servo_STL2_HIP-2_visual">
+            <origin xyz="0.08360000093094179 -0.0521500000202275 0.02914999595638718" rpy="-3.141592653589793 -2.8451454760291268e-15 3.141592653589765" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_HIP-2.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="servo_STL2_HIP-2_collision">
+            <origin xyz="0.08360000093094179 -0.0521500000202275 0.02914999595638718" rpy="-3.141592653589793 -2.8451454760291268e-15 3.141592653589765" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_HIP-2.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="servo_STL2_Servo_Pieza8">
+        <inertial>
+            <origin xyz="0.023312629323114103 -3.986713373977499e-08 -0.032060554235306835" rpy="0.0 0.0 0.0" />
+            <mass value="0.05635056227344311" />
+            <inertia ixx="2.9534411812694086e-05" iyy="3.7986018914432736e-05" izz="1.9519011570736537e-05" ixy="1.318790528434389e-11" iyz="7.730227618838698e-09" ixz="-1.249789908274522e-07" />
+        </inertial>
+        <visual name="servo_STL2_Servo_Pieza8_visual">
+            <origin xyz="-0.24779634932529937 -0.09800000027779823 -0.24380504298636696" rpy="1.5707963267949028 -5.874254475545864e-14 -5.694012969459661e-15" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_Servo_Pieza8.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="servo_STL2_Servo_Pieza8_collision">
+            <origin xyz="-0.24779634932529937 -0.09800000027779823 -0.24380504298636696" rpy="1.5707963267949028 -5.874254475545864e-14 -5.694012969459661e-15" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_Servo_Pieza8.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="servo_STL2_HIP">
+        <inertial>
+            <origin xyz="-0.022751349761655035 -0.022195212494366637 -0.0031437578836701263" rpy="4.023081477770635e-76 -0.0 0.0" />
+            <mass value="0.5952117062391772" />
+            <inertia ixx="0.0005751961542364915" iyy="0.00030643450976704223" izz="0.0005875211007244432" ixy="-1.8545429082222887e-05" iyz="-4.817703428647829e-06" ixz="-2.6168124158399068e-06" />
+        </inertial>
+        <visual name="servo_STL2_HIP_visual">
+            <origin xyz="-0.08359999949852746 -0.05215000002022519 -0.029150000087568025" rpy="-4.005256901620899e-15 5.750977859926089e-14 6.3586013254988435e-15" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_HIP.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="servo_STL2_HIP_collision">
+            <origin xyz="-0.08359999949852746 -0.05215000002022519 -0.029150000087568025" rpy="-4.005256901620899e-15 5.750977859926089e-14 6.3586013254988435e-15" />
+            <geometry>
+                <mesh filename="meshes/servo_STL2_HIP.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <joint name="Revolute-81" type="continuous">
+        <origin xyz="-0.008700002630136119 2.0223751562298277e-11 -0.01299999951512671" rpy="2.1002749976777223e-16 -1.3253287356462794e-14 5.494318450282708e-17" />
+        <parent link="Pieza8-3" />
+        <child link="servo_STL_Hip" />
+        <axis xyz="1.0 -8.977132336114683e-34 3.298880039736958e-16" />
+    </joint>
+    <joint name="Revolute-82" type="continuous">
+        <origin xyz="-0.008699997455312776 2.0223769325866668e-11 -0.013000000399424465" rpy="-3.141592653589793 -9.7005736776623e-15 3.1415926535897882" />
+        <parent link="Pieza8-3-1" />
+        <child link="servo_STL-1_Hip-1" />
+        <axis xyz="-1.0 -1.18750586866016e-31 -4.5478809424400855e-16" />
+    </joint>
+    <joint name="Revolute-83" type="continuous">
+        <origin xyz="-0.008699999069056687 -2.0225261465611765e-11 -0.01299999595638731" rpy="1.2467583496075281e-17 -2.6654026208383594e-15 -3.1415926535897643" />
+        <parent link="Pieza8-2" />
+        <child link="servo_STL2_HIP-2" />
+        <axis xyz="-1.0 1.1760209723105136e-32 -2.1886570151117856e-16" />
+    </joint>
+    <joint name="Revolute-84" type="continuous">
+        <origin xyz="0.05470000050147224 2.022439105076046e-11 -0.013000000087575146" rpy="-3.1415926535897873 5.74956748877752e-14 -3.141592653589788" />
+        <parent link="Pieza8-1" />
+        <child link="servo_STL2_HIP" />
+        <axis xyz="-0.9999999999999999 -6.1868222026651755e-31 1.3877787807814454e-17" />
+    </joint>
+    <joint name="Revolute-4" type="continuous">
+        <origin xyz="0.05469999875285402 -3.88202952450456e-09 -0.013000000277800084" rpy="1.5707963267948957 3.069078905402669e-16 -1.5707963267949094" />
+        <parent link="servo_STL_Servo_Pieza8" />
+        <child link="servo_STL_Foot" />
+        <axis xyz="5.9256241459290775e-33 0.0 -1.0" />
+    </joint>
+    <joint name="Rigid-6" type="fixed">
+        <origin xyz="0.01999999875285406 -3.882029027124645e-09 -0.06500000027779987" rpy="-1.5707963267949094 -1.5707963267948957 0" />
+        <parent link="servo_STL_Servo_Pieza8" />
+        <child link="servo_STL_Arm" />
+    </joint>
+    <joint name="Revolute-7" type="continuous">
+        <origin xyz="-0.12300000000000001 0.03505814000000001 -3.603999999999274e-05" rpy="1.5707963267948966 2.170334973523825e-31 -1.5707963267948966" />
+        <parent link="servo_STL_Arm" />
+        <child link="servo_STL_Hip" />
+        <axis xyz="-1.0 0.0 -0.0" />
+    </joint>
+    <joint name="Revolute-4" type="continuous">
+        <origin xyz="0.054699999637150755 9.43146289955621e-10 -0.013000000277799498" rpy="1.5707963267948966 -5.589293616917234e-15 1.5707963267949068" />
+        <parent link="servo_STL-1_Servo-1_Pieza8-4" />
+        <child link="servo_STL-1_Foot-1" />
+        <axis xyz="1.4017062260678237e-31 -1.5777218104420236e-30 1.0" />
+    </joint>
+    <joint name="Rigid-6" type="fixed">
+        <origin xyz="0.01999999963715073 9.431463254827578e-10 -0.06500000027779951" rpy="1.570796326794905 -1.5707963267948908 0" />
+        <parent link="servo_STL-1_Servo-1_Pieza8-4" />
+        <child link="servo_STL-1_Arm-1" />
+    </joint>
+    <joint name="Revolute-7" type="continuous">
+        <origin xyz="-0.12300000000000001 -0.03505814000000001 3.6050000000003024e-05" rpy="1.5707963267948966 -1.1693270130915034e-32 -1.5707963267948966" />
+        <parent link="servo_STL-1_Arm-1" />
+        <child link="servo_STL-1_Hip-1" />
+        <axis xyz="1.0 0.0 0.0" />
+    </joint>
+    <joint name="Revolute-4" type="continuous">
+        <origin xyz="0.05469999519411427 4.418783028370399e-09 -0.013000000277797685" rpy="1.5707963267948952 -2.874059855589731e-14 -1.5707963267948997" />
+        <parent link="servo_STL2_Servo-2_Pieza8-5" />
+        <child link="servo_STL2_Foot-2" />
+        <axis xyz="1.9399318265169673e-32 -3.944304526105059e-31 -1.0" />
+    </joint>
+    <joint name="Rigid-6" type="fixed">
+        <origin xyz="0.019999995194114214 4.418781713866338e-09 -0.06500000027779759" rpy="-1.5707963267949006 -1.5707963267948684 0" />
+        <parent link="servo_STL2_Servo-2_Pieza8-5" />
+        <child link="servo_STL2_Arm-2" />
+    </joint>
+    <joint name="Revolute-8" type="continuous">
+        <origin xyz="0.02414999999999999 1.7763568394002505e-17 0.027649999999999997" rpy="3.141592653589793 -1.5707963267948957 0" />
+        <parent link="servo_STL2_HIP-2" />
+        <child link="servo_STL2_Arm-2" />
+        <axis xyz="-1.0 0.0 -0.0" />
+    </joint>
+    <joint name="Revolute-4" type="continuous">
+        <origin xyz="0.19708645932531624 0.2980439129863551 -0.08266086027780135" rpy="1.5707963267949023 6.820190469382155e-15 1.5707963267948388" />
+        <parent link="servo_STL2_Servo_Pieza8" />
+        <child link="servo_STL2_Foot" />
+        <axis xyz="0.0 1.3074699275161838e-18 0.9999999999999999" />
+    </joint>
+    <joint name="Rigid-6" type="fixed">
+        <origin xyz="0.22213389932531954 0.3552795129863536 -0.08485222027780187" rpy="1.570796326794838 -1.5707963267948888 0" />
+        <parent link="servo_STL2_Servo_Pieza8" />
+        <child link="servo_STL2_Arm" />
+    </joint>
+    <joint name="Revolute-8" type="continuous">
+        <origin xyz="0.44664325 0.10783973999999996 0.08870996000000009" rpy="-3.141592653589793 -1.570796326794896 0" />
+        <parent link="servo_STL2_HIP" />
+        <child link="servo_STL2_Arm" />
+        <axis xyz="1.0 -1.416197607016304e-18 4.142969407966756e-18" />
+    </joint>
+</robot>
