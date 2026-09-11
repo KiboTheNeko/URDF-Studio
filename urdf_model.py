@@ -8,6 +8,8 @@ loads that anyway -- flagging every repair it makes -- so it can be fixed up
 inside the editor instead of failing to load.
 """
 from __future__ import annotations
+import os
+import shutil
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 import numpy as np
@@ -88,7 +90,17 @@ class RobotModel:
     @classmethod
     def from_urdf_file(cls, path: str) -> "RobotModel":
         tree = ET.parse(path)
-        return cls.from_urdf_element(tree.getroot())
+        model = cls.from_urdf_element(tree.getroot())
+        # Auto-resolve mesh paths relative to the URDF file's directory.
+        # This means a URDF saved by this app (which copies STLs into meshes/)
+        # will reload with all meshes already found — no manual matching needed.
+        urdf_dir = os.path.dirname(os.path.abspath(path))
+        for link in model.links.values():
+            if link.geom.mesh_filename and not link.geom.resolved_path:
+                candidate = os.path.normpath(os.path.join(urdf_dir, link.geom.mesh_filename))
+                if os.path.isfile(candidate):
+                    link.geom.resolved_path = candidate
+        return model
 
     @classmethod
     def from_urdf_string(cls, text: str) -> "RobotModel":
@@ -288,6 +300,22 @@ class RobotModel:
         j.name = new
         self.joints[new] = j
 
+    def rename_link(self, old: str, new: str):
+        """Rename a link and update every joint that references it."""
+        if old not in self.links:
+            raise ValueError(f"Link '{old}' not found")
+        if new in self.links:
+            raise ValueError(f"Link '{new}' already exists")
+        link = self.links.pop(old)
+        link.name = new
+        self.links[new] = link
+        # Patch all joints that reference the old name
+        for j in self.joints.values():
+            if j.parent == old:
+                j.parent = new
+            if j.child == old:
+                j.child = new
+
     # ------------------------------------------------------------------ #
     # serialization
     # ------------------------------------------------------------------ #
@@ -331,6 +359,26 @@ class RobotModel:
         lines.append('</robot>')
         return "\n".join(lines)
 
-    def save(self, path: str):
+    def save(self, path: str, copy_meshes: bool = True):
+        """Write the URDF to *path*.
+
+        If *copy_meshes* is True (the default) and a link has a resolved STL
+        path on disk, that STL is copied into a ``meshes/`` subdirectory next
+        to the URDF, and the link's mesh_filename is updated to the relative
+        ``meshes/<basename>.stl`` path so the saved URDF is self-contained.
+        """
+        if copy_meshes:
+            out_dir = os.path.dirname(os.path.abspath(path))
+            meshes_dir = os.path.join(out_dir, "meshes")
+            os.makedirs(meshes_dir, exist_ok=True)
+            for link in self.links.values():
+                if link.geom.resolved_path and os.path.isfile(link.geom.resolved_path):
+                    basename = os.path.basename(link.geom.resolved_path)
+                    dest = os.path.join(meshes_dir, basename)
+                    if os.path.abspath(link.geom.resolved_path) != os.path.abspath(dest):
+                        shutil.copy2(link.geom.resolved_path, dest)
+                    # Always update the relative reference so the saved XML is correct
+                    link.geom.mesh_filename = f"meshes/{basename}"
+                    link.geom.resolved_path = dest
         with open(path, "w") as fh:
             fh.write(self.to_urdf_string())

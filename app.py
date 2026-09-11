@@ -79,6 +79,31 @@ class Scene3D:
         self.plotter.set_background("#2b2b2b")
         self.plotter.add_axes()
         self._add_floor_grid()
+        # ---- Hardware acceleration / lighting ----
+        # Add a warm key light from upper-left and a soft fill from below so
+        # mesh surfaces show curvature clearly without harsh shadows.
+        try:
+            self.plotter.enable_shadows()
+        except Exception:
+            pass
+        try:
+            # SSAO gives per-pixel ambient occlusion — crevices darken naturally
+            self.plotter.enable_ssao(radius=0.05, bias=0.025, kernel_size=64)
+        except Exception:
+            pass
+        # Key light (warm, from upper front-right)
+        try:
+            self.plotter.add_light(pv.Light(
+                position=(2, -2, 4), focal_point=(0, 0, 0),
+                color="#fff4e0", intensity=0.85,
+            ))
+            # Fill light (cool, from lower left) to soften harsh shadows
+            self.plotter.add_light(pv.Light(
+                position=(-3, 3, -1), focal_point=(0, 0, 0),
+                color="#c0d0ff", intensity=0.35,
+            ))
+        except Exception:
+            pass
 
     def _add_floor_grid(self):
         # A fixed-size reference grid. SetUseBounds(False) keeps it from ever
@@ -151,11 +176,26 @@ class Scene3D:
                     mesh = pv.read(link.geom.resolved_path)
                 except Exception as e:
                     QtWidgets.QMessageBox.warning(None, "Mesh load failed", f"{name}: {e}")
-                    mesh = pv.Cube().scale((0.02, 0.02, 0.02), inplace=False)  # 2cm fallback placeholder, in meters
+                    mesh = pv.Cube().scale((0.02, 0.02, 0.02), inplace=False)
                     want_mesh = False
-                color = "#cccccc"
-                actor = self.plotter.add_mesh(mesh, color=color, smooth_shading=True,
-                                              pickable=True, name=f"link_{name}")
+                # Slightly warm light grey — readable against the dark background.
+                # show_edges draws face boundaries so surface detail is visible even
+                # without textures.  pbr + specular give realistic depth cues.
+                actor = self.plotter.add_mesh(
+                    mesh,
+                    color="#dcdce8",
+                    smooth_shading=True,
+                    show_edges=True,
+                    edge_color="#55556a",
+                    line_width=0.6,
+                    specular=0.5,
+                    specular_power=20,
+                    pbr=True,
+                    metallic=0.1,
+                    roughness=0.55,
+                    pickable=True,
+                    name=f"link_{name}",
+                )
             else:
                 mesh = pv.Cube().scale((0.015, 0.015, 0.015), inplace=False)  # 1.5cm placeholder box, in meters (scene is meter-scale)
                 actor = self.plotter.add_mesh(mesh, color=PLACEHOLDER_COLOR, opacity=0.45,
@@ -261,7 +301,7 @@ class Scene3D:
 
         marker = pv.Sphere(radius=r, center=(0, 0, 0))
         actor = self.plotter.add_mesh(
-            marker, color="#ffdd33", opacity=0.9,
+            marker, color="#ffdd33", opacity=0.35,
             pickable=False, name="gizmo_marker",
         )
         try:
@@ -307,17 +347,24 @@ class Scene3D:
 
 class LinkPanel(QtWidgets.QWidget):
     changed = QtCore.pyqtSignal()
+    structure_changed = QtCore.pyqtSignal()   # emitted after a link rename
     request_assign_mesh = QtCore.pyqtSignal(str)
     request_gizmo = QtCore.pyqtSignal(str)
 
     def __init__(self):
         super().__init__()
         self.link: Link | None = None
+        self.model = None          # set by MainWindow so _on_rename can call rename_link
         self._building = False
         layout = QtWidgets.QVBoxLayout(self)
 
-        self.title = QtWidgets.QLabel("<b>Link</b>")
-        layout.addWidget(self.title)
+        # Editable link name at the top (same UX as JointPanel)
+        name_row = QtWidgets.QFormLayout()
+        self.name_edit = QtWidgets.QLineEdit()
+        self.name_edit.setPlaceholderText("link name")
+        self.name_edit.editingFinished.connect(self._on_rename)
+        name_row.addRow("<b>Link name:</b>", self.name_edit)
+        layout.addLayout(name_row)
 
         self.mesh_label = QtWidgets.QLabel("(no mesh)")
         self.mesh_label.setWordWrap(True)
@@ -365,9 +412,11 @@ class LinkPanel(QtWidgets.QWidget):
         self.link = link
         self._building = True
         if link is None:
-            self.title.setText("<b>No link selected</b>")
+            self.name_edit.setText("")
+            self.name_edit.setEnabled(False)
         else:
-            self.title.setText(f"<b>Link:</b> {link.name}")
+            self.name_edit.setText(link.name)
+            self.name_edit.setEnabled(True)
             self.mesh_label.setText(link.geom.resolved_path or link.geom.mesh_filename or "(no mesh assigned)")
             vals = dict(zip(["vx", "vy", "vz"], link.visual_xyz))
             vals.update(dict(zip(["vroll", "vpitch", "vyaw"], link.visual_rpy)))
@@ -392,6 +441,20 @@ class LinkPanel(QtWidgets.QWidget):
         for k, s in self.inertia_spins.items():
             setattr(self.link.inertial, k, s.value())
         self.changed.emit()
+
+    def _on_rename(self):
+        if self._building or self.link is None or self.model is None:
+            return
+        new_name = self.name_edit.text().strip()
+        if not new_name or new_name == self.link.name:
+            return
+        try:
+            old_name = self.link.name
+            self.model.rename_link(old_name, new_name)
+            self.structure_changed.emit()
+        except ValueError as e:
+            QtWidgets.QMessageBox.warning(self, "Rename failed", str(e))
+            self.name_edit.setText(self.link.name)
 
 
 class JointPanel(QtWidgets.QWidget):
@@ -667,6 +730,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.link_panel.changed.connect(self._on_model_edited)
         self.link_panel.request_assign_mesh.connect(self._assign_mesh)
         self.link_panel.request_gizmo.connect(lambda name: self._attach_gizmo("link", name))
+        self.link_panel.structure_changed.connect(self._on_structure_changed)
         self.joint_panel.changed.connect(self._on_model_edited)
         self.joint_panel.structure_changed.connect(self._on_structure_changed)
         self.joint_panel.request_gizmo.connect(lambda name: self._attach_gizmo("joint", name))
@@ -711,6 +775,7 @@ class MainWindow(QtWidgets.QMainWindow):
             QtWidgets.QMessageBox.critical(self, "Failed to parse URDF", str(e))
             return
         self.joint_panel.set_model(self.model)
+        self.link_panel.model = self.model
         self.warnings_box.setPlainText("\n".join(f"* {w}" for w in self.model.warnings) or "(none)")
         self._rebuild_tree()
         self.scene.clear()
@@ -770,11 +835,15 @@ class MainWindow(QtWidgets.QMainWindow):
         if not path:
             return
         try:
-            self.model.save(path)
+            self.model.save(path, copy_meshes=True)
         except Exception as e:
             QtWidgets.QMessageBox.critical(self, "Save failed", str(e))
             return
-        self.statusBar().showMessage(f"Saved {path}")
+        import os
+        meshes_dir = os.path.join(os.path.dirname(os.path.abspath(path)), "meshes")
+        self.statusBar().showMessage(
+            f"Saved {path}  —  STL meshes copied to {meshes_dir}"
+        )
 
     # ------------------------------------------------------------------ #
     def _rebuild_tree(self):
@@ -826,7 +895,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 use_actor=True,
                 show=False,
                 show_message=False,
-                picker='hardware',
+                picker='cell',
             )
         except Exception:
             traceback.print_exc()
