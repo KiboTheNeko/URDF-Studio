@@ -83,10 +83,6 @@ class Scene3D:
         # Add a warm key light from upper-left and a soft fill from below so
         # mesh surfaces show curvature clearly without harsh shadows.
         try:
-            self.plotter.enable_shadows()
-        except Exception:
-            pass
-        try:
             # SSAO gives per-pixel ambient occlusion — crevices darken naturally
             self.plotter.enable_ssao(radius=0.05, bias=0.025, kernel_size=64)
         except Exception:
@@ -179,8 +175,10 @@ class Scene3D:
                     mesh = pv.Cube().scale((0.02, 0.02, 0.02), inplace=False)
                     want_mesh = False
                 # Slightly warm light grey — readable against the dark background.
-                # show_edges draws face boundaries so surface detail is visible even
-                # without textures.  pbr + specular give realistic depth cues.
+                # show_edges draws face boundaries so surface detail is visible
+                # without textures.  specular gives sharp highlights that reveal
+                # surface curvature.  NO pbr=True — PBR uses a different VTK
+                # rendering pipeline that breaks vtkOpenGLHardwareSelector picking.
                 actor = self.plotter.add_mesh(
                     mesh,
                     color="#dcdce8",
@@ -188,11 +186,10 @@ class Scene3D:
                     show_edges=True,
                     edge_color="#55556a",
                     line_width=0.6,
-                    specular=0.5,
-                    specular_power=20,
-                    pbr=True,
-                    metallic=0.1,
-                    roughness=0.55,
+                    specular=0.6,
+                    specular_power=25,
+                    ambient=0.15,
+                    diffuse=0.8,
                     pickable=True,
                     name=f"link_{name}",
                 )
@@ -895,7 +892,7 @@ class MainWindow(QtWidgets.QMainWindow):
                 use_actor=True,
                 show=False,
                 show_message=False,
-                picker='cell',
+                picker='hardware',
             )
         except Exception:
             traceback.print_exc()
