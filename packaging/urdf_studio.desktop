@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=URDF Studio
+Comment=Visual URDF robot editor
+Exec=urdf_studio
+Icon=urdf_studio
+Type=Application
+Categories=Engineering;Science;Robotics;
+Terminal=false

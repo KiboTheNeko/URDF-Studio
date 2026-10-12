@@ -19,6 +19,9 @@ from pyvistaqt import QtInteractor
 
 from urdf_model import RobotModel, Link, Joint
 from geometry_utils import origin_to_matrix, axis_angle_matrix, normalize, R_to_rpy
+from validate import validate
+from export_xacro import export_xacro
+from export_webots import export_webots
 
 # ---------------------------------------------------------------------------
 # Logging: rotating file (1 MB max, 3 backups kept = auto-cleanup)
@@ -783,6 +786,9 @@ class MainWindow(QtWidgets.QMainWindow):
         load_meshes_act.triggered.connect(self._auto_match_meshes)
         save_act = m.addAction("Save URDF as...")
         save_act.triggered.connect(self._save_urdf)
+        m.addAction("Export Xacro...").triggered.connect(self._export_xacro)
+        m.addAction("Export Webots PROTO...").triggered.connect(self._export_webots)
+        m.addAction("Validate").triggered.connect(self._validate)
         m.addSeparator()
         quit_act = m.addAction("Quit")
         quit_act.triggered.connect(self.close)
@@ -871,6 +877,46 @@ class MainWindow(QtWidgets.QMainWindow):
         self.statusBar().showMessage(
             f"Saved {path}  —  STL meshes copied to {meshes_dir}"
         )
+
+    def _validate(self, checked=False, quiet_if_ok=False) -> bool:
+        """Show validation results; returns False if there are errors."""
+        errors, warnings = validate(self.model)
+        if errors:
+            QtWidgets.QMessageBox.critical(self, "Robot is not valid", "\n".join(f"* {e}" for e in errors + warnings))
+        elif not quiet_if_ok:
+            QtWidgets.QMessageBox.information(self, "Validation", "\n".join(f"* {w}" for w in warnings) or "No problems found.")
+        return not errors
+
+    def _export_xacro(self):
+        if not self._validate(quiet_if_ok=True):
+            return
+        path, _ = QtWidgets.QFileDialog.getSaveFileName(self, "Export Xacro", f"{self.model.name}.urdf.xacro", "Xacro files (*.xacro)")
+        if not path:
+            return
+        try:
+            export_xacro(self.model, path)
+        except Exception as e:
+            QtWidgets.QMessageBox.critical(self, "Export failed", str(e))
+            return
+        self.statusBar().showMessage(f"Exported {path}  —  STL meshes copied to meshes/")
+
+    def _export_webots(self):
+        folder = QtWidgets.QFileDialog.getExistingDirectory(self, "Webots project folder (or any folder) for the PROTO and meshes")
+        if not folder:
+            return
+        try:
+            proto, warnings = export_webots(self.model, folder)
+        except Exception as e:  # validation errors arrive here as ValueError
+            QtWidgets.QMessageBox.critical(self, "Export failed", str(e))
+            return
+        folder = os.path.dirname(proto)
+        msg = (f"Wrote {os.path.basename(proto)} and meshes/{os.path.basename(proto)[:-6]}/ to\n{folder}\n\n"
+               "The PROTO finds its meshes by relative path: if you move or copy it, "
+               "take the meshes/ folder along (or export straight into your Webots project folder).")
+        if warnings:
+            msg += "\n\nWarnings:\n" + "\n".join(f"* {w}" for w in warnings)
+        QtWidgets.QMessageBox.information(self, "Webots export", msg)
+        self.statusBar().showMessage(f"Exported {proto}")
 
     # ------------------------------------------------------------------ #
     def _rebuild_tree(self):
@@ -1245,6 +1291,12 @@ class MainWindow(QtWidgets.QMainWindow):
 
 
 def main():
+    if sys.argv[1:2] == ["--mcp"]:  # headless agent interface, see mcp_server.py
+        if len(sys.argv) != 3:
+            sys.exit("usage: urdf_studio --mcp path/to/robot.urdf")
+        import mcp_server
+        mcp_server.serve(sys.argv[2])
+        return
     app = QtWidgets.QApplication(sys.argv)
     win = MainWindow()
     win.show()

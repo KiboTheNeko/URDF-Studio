@@ -9,7 +9,7 @@ These tests do NOT require a real display. They verify:
 """
 import os, sys
 
-STUDIO_DIR = "/run/media/kibo/Lutris/Simulation/URDF/urdf_studio"
+STUDIO_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, STUDIO_DIR)
 
 import numpy as np

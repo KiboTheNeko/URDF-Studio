@@ -11,10 +11,13 @@ from __future__ import annotations
 import os
 import shutil
 import xml.etree.ElementTree as ET
+from xml.sax.saxutils import escape
 from dataclasses import dataclass, field
 import numpy as np
 
 from geometry_utils import origin_to_matrix, matrix_to_origin, normalize
+
+__version__ = "2.0.0"
 
 
 def _floats(s: str, n: int, default=0.0):
@@ -326,9 +329,12 @@ class RobotModel:
         def vec(v):
             return " ".join(f(c) for c in v)
 
-        lines = ["<?xml version='1.0' encoding='utf-8'?>", f'<robot name="{self.name}">']
+        def a(s):
+            return escape(s, {'"': "&quot;"})
+
+        lines = ["<?xml version='1.0' encoding='utf-8'?>", f'<robot name="{a(self.name)}">']
         for link in self.links.values():
-            lines.append(f'    <link name="{link.name}">')
+            lines.append(f'    <link name="{a(link.name)}">')
             it = link.inertial
             lines.append('        <inertial>')
             lines.append(f'            <origin xyz="{vec(it.origin_xyz)}" rpy="{vec(it.origin_rpy)}" />')
@@ -338,34 +344,38 @@ class RobotModel:
             lines.append('        </inertial>')
             if link.geom.mesh_filename:
                 for tag in ("visual", "collision"):
-                    lines.append(f'        <{tag} name="{link.name}_{tag}">')
+                    lines.append(f'        <{tag} name="{a(link.name)}_{tag}">')
                     lines.append(f'            <origin xyz="{vec(link.visual_xyz)}" rpy="{vec(link.visual_rpy)}" />')
                     lines.append('            <geometry>')
-                    lines.append(f'                <mesh filename="{link.geom.mesh_filename}" scale="{vec(link.geom.scale)}" />')
+                    lines.append(f'                <mesh filename="{a(link.geom.mesh_filename)}" scale="{vec(link.geom.scale)}" />')
                     lines.append('            </geometry>')
                     lines.append(f'        </{tag}>')
             lines.append('    </link>')
         for joint in self.joints.values():
-            lines.append(f'    <joint name="{joint.name}" type="{joint.joint_type}">')
+            lines.append(f'    <joint name="{a(joint.name)}" type="{joint.joint_type}">')
             lines.append(f'        <origin xyz="{vec(joint.origin_xyz)}" rpy="{vec(joint.origin_rpy)}" />')
-            lines.append(f'        <parent link="{joint.parent}" />')
-            lines.append(f'        <child link="{joint.child}" />')
+            lines.append(f'        <parent link="{a(joint.parent)}" />')
+            lines.append(f'        <child link="{a(joint.child)}" />')
             if joint.joint_type in ("revolute", "continuous", "prismatic"):
                 lines.append(f'        <axis xyz="{vec(joint.axis)}" />')
             if joint.joint_type in ("revolute", "prismatic"):
                 lines.append(f'        <limit lower="{f(joint.lower)}" upper="{f(joint.upper)}" '
                              f'effort="{f(joint.effort)}" velocity="{f(joint.velocity)}" />')
+            elif joint.joint_type == "continuous":
+                # no lower/upper for continuous, but effort/velocity still apply (and would be lost otherwise)
+                lines.append(f'        <limit effort="{f(joint.effort)}" velocity="{f(joint.velocity)}" />')
             lines.append('    </joint>')
         lines.append('</robot>')
         return "\n".join(lines)
 
-    def save(self, path: str, copy_meshes: bool = True):
+    def save(self, path: str, copy_meshes: bool = True, transform=None):
         """Write the URDF to *path*.
 
         If *copy_meshes* is True (the default) and a link has a resolved STL
         path on disk, that STL is copied into a ``meshes/`` subdirectory next
         to the URDF, and the link's mesh_filename is updated to the relative
         ``meshes/<basename>.stl`` path so the saved URDF is self-contained.
+        *transform* (urdf_text -> text) lets other formats reuse this, e.g. xacro.
         """
         if copy_meshes:
             out_dir = os.path.dirname(os.path.abspath(path))
@@ -380,5 +390,6 @@ class RobotModel:
                     # Always update the relative reference so the saved XML is correct
                     link.geom.mesh_filename = f"meshes/{basename}"
                     link.geom.resolved_path = dest
-        with open(path, "w") as fh:
-            fh.write(self.to_urdf_string())
+        text = self.to_urdf_string()
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(transform(text) if transform else text)

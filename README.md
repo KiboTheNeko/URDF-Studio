@@ -17,21 +17,114 @@ source file).
 
 ## Install
 
-Requires Python 3.10+.
+**AppImage** (Linux x86_64): download `URDF_Studio-x86_64.AppImage`, check it against
+`URDF_Studio-x86_64.AppImage.sha256`, then `chmod +x` it and run it.
+
+**From source** (Python 3.10+):
 
 ```bash
-pip install -r requirements.txt
+python -m venv venv && venv/bin/pip install -r requirements.txt
+venv/bin/python app.py [robot.urdf]
 ```
-
-(On Linux, PyQt5/VTK need a working display; if you're on a headless server
-you'd need Xvfb, but on a normal desktop this just works.)
 
 ## Run
 
 ```bash
-python app.py                          # opens empty, use File > Open URDF
-python app.py path/to/your.urdf        # opens straight into a file
+urdf_studio                          # (or: python app.py) opens empty, use File > Open URDF
+urdf_studio path/to/your.urdf        # opens straight into a file
+urdf_studio --mcp path/to/robot.urdf # headless MCP server for AI agents (see below)
 ```
+
+## New in v2
+
+**Validate** (File menu) checks that the robot is a proper URDF tree. Errors block export:
+- not exactly one root link;
+- a link with two parents, or a joint cycle;
+- a missing link;
+- a zero axis, or `lower > upper`;
+- mass ≤ 0, or a physically impossible inertia.
+
+Placeholder inertia and missing meshes are reported as warnings.
+
+**Export Xacro** writes `robot.urdf.xacro` and copies the meshes to `meshes/`. Running `xacro`
+on it gives exactly the plain URDF export. Mesh paths go through a `mesh_dir` arg, so
+`xacro robot.urdf.xacro mesh_dir:=package://my_robot/meshes` repoints them.
+
+**Export Webots PROTO** writes `<Robot>.proto` and `meshes/<Robot>/` into a folder, via Cyberbotics'
+[urdf2webots](https://github.com/cyberbotics/urdf2webots), for Webots R2025a. Pick your Webots project
+folder and the files go straight into its `protos/`. The PROTO finds its meshes by relative path, so
+if you copy the `.proto` somewhere else, copy the `meshes/` folder with it, or the robot is invisible.
+- Joints map as: revolute/continuous → `HingeJoint` + `RotationalMotor`; prismatic → `SliderJoint`
+  + `LinearMotor`; fixed → nested `Solid`.
+- Each motor gets a `PositionSensor` named `<joint>_sensor`.
+- Motor limits: effort → maxTorque/maxForce, velocity → maxVelocity, lower/upper → min/maxPosition.
+- Meshes are rewritten in metres, because Webots can't scale collision shapes.
+- Floating/planar joints aren't supported by Webots and are rejected.
+- URDF has no standard sensor tags, so no cameras/IMUs are generated.
+
+**FreeCAD add-on** (FreeCAD ≥ 1.0) adds *Send to URDF Studio* to the File toolbar and File menu in
+every workbench.
+- What it sends: every visible solid body (PartDesign Body, or a top-level Part feature not used
+  by another feature), meshed to STL.
+- Each body becomes a link fixed to `base_link` at its global placement, converted mm → m
+  (nested `App::Part` placements are included).
+- Your document is never modified.
+- Then it opens URDF Studio on the result, where you change joint types/axes and set inertia.
+
+Install: copy `freecad_addon/URDFStudio` into your FreeCAD Mod folder
+(`~/.local/share/FreeCAD/v1-1/Mod/` on Linux) and restart FreeCAD.
+
+URDF Studio is found via, in order:
+1. the `Command` parameter (Tools → Edit parameters → `BaseApp/Preferences/Mod/URDFStudio`);
+2. `urdf-studio`, `urdf_studio` or `URDF_Studio-x86_64.AppImage` on `PATH`;
+3. a file picker on first use, whose answer is remembered.
+
+**AI agent interface (MCP)**: `urdf_studio --mcp robot.urdf` serves the
+[Model Context Protocol](https://modelcontextprotocol.io) over stdio. It is local only and
+opens no network sockets.
+
+Tools:
+- `get_robot`, `get_link`, `get_joint`
+- `set_link`, `set_joint`, `add_link`, `add_joint`, `remove_link`, `remove_joint`,
+  `rename_link`, `rename_joint`, `set_robot_name`
+- `validate`, `undo`, `redo`, `save`, `export` (urdf | xacro | webots)
+
+How edits are handled:
+- Every edit is checked: argument types, finite numbers, name pattern `[A-Za-z0-9_.-]{1,64}`.
+- An edit that would add a validation error is rejected and leaves the model unchanged.
+- Edits stay in memory until `save`, and can be undone/redone (100 steps).
+- All file paths must be inside the robot file's folder.
+- If the file doesn't exist yet, the agent starts from an empty robot.
+- The GUI doesn't update live; re-open the file in the GUI to see an agent's saved changes.
+
+Claude Code example (`.mcp.json` in your project):
+
+```json
+{"mcpServers": {"urdf-studio": {"command": "/path/to/URDF_Studio-x86_64.AppImage",
+                                 "args": ["--mcp", "/path/to/robot.urdf"]}}}
+```
+
+From source, use `"command": "/path/to/venv/bin/python", "args": ["/path/to/app.py", "--mcp", "/path/to/robot.urdf"]`.
+
+## Tests
+
+```bash
+venv/bin/pip install -r requirements-dev.txt
+QT_QPA_PLATFORM=offscreen venv/bin/python -m pytest tests
+```
+
+Some tests are skipped unless their tools are available:
+- `tests/test_freecad.py` needs `freecadcmd`.
+- `tests/test_containers.py` runs `check_urdf` + ROS xacro, and loads the PROTO in real Webots and
+  compares link poses with URDF Studio's kinematics. Build the images first:
+  `podman build -t urdf-studio-rostools -f tests/containers/rostools.Containerfile tests/containers`
+  and the same with `webots.Containerfile` → `urdf-studio-webots`.
+- `tests/test_freecad_gui.py` presses the add-on button in an offscreen FreeCAD with your user
+  profile, so it is opt-in: `URDF_STUDIO_FREECAD_GUI_TEST=1`.
+
+`sample_robot/arm_demo.urdf` is a small valid arm (revolute, continuous, prismatic and fixed
+joints) used by the exporter tests. `sample_robot/URDF_Convert_Body_with_leg.urdf` is the
+broken real-world input v1 was built for.
 
 ## What it does
 

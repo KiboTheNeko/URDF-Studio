@@ -1,0 +1,5 @@
+#!/bin/bash
+SELF=$(readlink -f "$0")
+HERE="${SELF%/*}"
+export QT_QPA_PLATFORM_PLUGIN_PATH="$HERE/usr/bin/urdf_studio_bundle/_internal/PyQt5/Qt5/plugins/platforms"
+exec "$HERE/usr/bin/urdf_studio_bundle/urdf_studio" "$@"

@@ -1,0 +1,124 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="arm_demo">
+    <link name="base_link">
+        <inertial>
+            <origin xyz="0.0 0.0 0.025" rpy="0.0 0.0 0.0" />
+            <mass value="2.0" />
+            <inertia ixx="0.007083333333333335" iyy="0.007083333333333335" izz="0.013333333333333336" ixy="0.0" iyz="0.0" ixz="0.0" />
+        </inertial>
+        <visual name="base_link_visual">
+            <origin xyz="0.0 0.0 0.025" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_base_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="base_link_collision">
+            <origin xyz="0.0 0.0 0.025" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_base_link.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="turret">
+        <inertial>
+            <origin xyz="0.0 0.0 0.05" rpy="0.0 0.0 0.0" />
+            <mass value="0.8" />
+            <inertia ixx="0.0010933333333333335" iyy="0.0010933333333333335" izz="0.0008533333333333334" ixy="0.0" iyz="0.0" ixz="0.0" />
+        </inertial>
+        <visual name="turret_visual">
+            <origin xyz="0.0 0.0 0.05" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_turret.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="turret_collision">
+            <origin xyz="0.0 0.0 0.05" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_turret.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="upper_arm">
+        <inertial>
+            <origin xyz="0.0 0.0 0.15" rpy="0.0 0.0 0.0" />
+            <mass value="0.6" />
+            <inertia ixx="0.00458" iyy="0.00458" izz="0.00016" ixy="0.0" iyz="0.0" ixz="0.0" />
+        </inertial>
+        <visual name="upper_arm_visual">
+            <origin xyz="0.0 0.0 0.15" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_upper_arm.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="upper_arm_collision">
+            <origin xyz="0.0 0.0 0.15" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_upper_arm.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="slider">
+        <inertial>
+            <origin xyz="0.0 0.0 0.075" rpy="0.0 0.0 0.0" />
+            <mass value="0.2" />
+            <inertia ixx="0.00039" iyy="0.00039" izz="3e-05" ixy="0.0" iyz="0.0" ixz="0.0" />
+        </inertial>
+        <visual name="slider_visual">
+            <origin xyz="0.0 0.0 0.075" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_slider.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="slider_collision">
+            <origin xyz="0.0 0.0 0.075" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_slider.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <link name="tool">
+        <inertial>
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+            <mass value="0.05" />
+            <inertia ixx="3.3333333333333337e-06" iyy="1.6666666666666667e-05" izz="1.6666666666666667e-05" ixy="0.0" iyz="0.0" ixz="0.0" />
+        </inertial>
+        <visual name="tool_visual">
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_tool.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </visual>
+        <collision name="tool_collision">
+            <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0" />
+            <geometry>
+                <mesh filename="meshes/arm_tool.stl" scale="0.001 0.001 0.001" />
+            </geometry>
+        </collision>
+    </link>
+    <joint name="turret_yaw" type="continuous">
+        <origin xyz="0.0 0.0 0.05" rpy="0.0 0.0 0.0" />
+        <parent link="base_link" />
+        <child link="turret" />
+        <axis xyz="0.0 0.0 1.0" />
+        <limit effort="5.0" velocity="2.0" />
+    </joint>
+    <joint name="shoulder" type="revolute">
+        <origin xyz="0.0 0.0 0.1" rpy="0.2 0.0 0.0" />
+        <parent link="turret" />
+        <child link="upper_arm" />
+        <axis xyz="0.0 1.0 0.0" />
+        <limit lower="-1.57" upper="1.57" effort="10.0" velocity="1.5" />
+    </joint>
+    <joint name="extend" type="prismatic">
+        <origin xyz="0.0 0.0 0.3" rpy="0.0 0.0 0.0" />
+        <parent link="upper_arm" />
+        <child link="slider" />
+        <axis xyz="0.0 0.0 1.0" />
+        <limit lower="0.0" upper="0.1" effort="20.0" velocity="0.2" />
+    </joint>
+    <joint name="tool_mount" type="fixed">
+        <origin xyz="0.0 0.0 0.16" rpy="0.0 0.0 0.785" />
+        <parent link="slider" />
+        <child link="tool" />
+    </joint>
+</robot>

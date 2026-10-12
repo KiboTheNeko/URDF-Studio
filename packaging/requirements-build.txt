@@ -1,0 +1,21 @@
+# Exact versions the v2.0.0 test suite passed with (Python 3.12 build container)
+PyQt5==5.15.11
+PyQt5-Qt5==5.15.19
+PyQt5_sip==12.19.0
+pyvista==0.48.4
+pyvistaqt==0.13.0
+vtk==9.6.2
+numpy==2.5.2
+matplotlib==3.11.1
+QtPy==2.4.3
+scooby==0.11.2
+pooch==1.9.0
+pillow==12.3.0
+urdf2webots==2025.0.0
+rospkg==1.6.3
+pyinstaller==6.22.3
+pyinstaller-hooks-contrib==2026.7
+# test-only
+pytest==9.1.1
+xacro==2.1.1
+PyYAML==6.0.3

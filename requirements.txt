@@ -3,3 +3,4 @@ pyvista>=0.48
 pyvistaqt>=0.13
 vtk>=9.6
 numpy>=1.24
+urdf2webots==2025.0.0
