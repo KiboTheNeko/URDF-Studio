@@ -27,6 +27,41 @@ python -m venv venv && venv/bin/pip install -r requirements.txt
 venv/bin/python app.py [robot.urdf]
 ```
 
+### FreeCAD add-on
+
+Requires FreeCAD 1.0 or newer.
+
+1. **Download** `URDFStudio-FreeCAD-addon.zip` from the
+   [latest release](https://github.com/KiboTheNeko/URDF-Studio/releases/latest).
+2. **Find your FreeCAD `Mod` folder.** In FreeCAD, open the Python console
+   (View → Panels → Python console) and run:
+   ```python
+   import os; print(os.path.join(App.getUserAppDataDir(), "Mod"))
+   ```
+   On Linux with FreeCAD 1.1 this is usually `~/.local/share/FreeCAD/v1-1/Mod`. Create the folder
+   if it doesn't exist.
+3. **Unzip the add-on into that folder.** You should end up with `Mod/URDFStudio/InitGui.py`:
+   ```bash
+   unzip URDFStudio-FreeCAD-addon.zip -d ~/.local/share/FreeCAD/v1-1/Mod/
+   ```
+4. **Restart FreeCAD.** A *Send to URDF Studio* button appears in the File toolbar of every
+   workbench, and in the File menu after *Export…*.
+5. **Tell it where URDF Studio is.** The first time you click the button, it asks you to pick the
+   AppImage and remembers your choice. Or put it on your `PATH` as `urdf-studio` beforehand:
+   ```bash
+   chmod +x URDF_Studio-x86_64.AppImage
+   ln -s "$PWD/URDF_Studio-x86_64.AppImage" ~/.local/bin/urdf-studio
+   ```
+   To change it later: Tools → Edit parameters → `BaseApp/Preferences/Mod/URDFStudio` → `Command`.
+   When running URDF Studio from source, set `Command` to `/path/to/venv/bin/python /path/to/app.py`.
+
+To use it, open a document and click *Send to URDF Studio*. The visible bodies open in URDF Studio,
+where you set joint types, axes and inertia.
+
+To uninstall, delete the `Mod/URDFStudio` folder. If the button doesn't appear, check
+View → Panels → Report view for errors. If you work from a source checkout instead of the zip,
+copy `freecad_addon/URDFStudio` into the `Mod` folder.
+
 ## Run
 
 ```bash
@@ -71,13 +106,7 @@ every workbench.
 - Your document is never modified.
 - Then it opens URDF Studio on the result, where you change joint types/axes and set inertia.
 
-Install: copy `freecad_addon/URDFStudio` into your FreeCAD Mod folder
-(`~/.local/share/FreeCAD/v1-1/Mod/` on Linux) and restart FreeCAD.
-
-URDF Studio is found via, in order:
-1. the `Command` parameter (Tools → Edit parameters → `BaseApp/Preferences/Mod/URDFStudio`);
-2. `urdf-studio`, `urdf_studio` or `URDF_Studio-x86_64.AppImage` on `PATH`;
-3. a file picker on first use, whose answer is remembered.
+See [Install → FreeCAD add-on](#freecad-add-on) for setup.
 
 **AI agent interface (MCP)**: `urdf_studio --mcp robot.urdf` serves the
 [Model Context Protocol](https://modelcontextprotocol.io) over stdio. It is local only and
