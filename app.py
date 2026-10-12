@@ -10,6 +10,8 @@ together, and export a clean, valid URDF.
 import sys
 import os
 import traceback
+import logging
+import logging.handlers
 import numpy as np
 from PyQt5 import QtWidgets, QtCore, QtGui
 import pyvista as pv
@@ -17,6 +19,34 @@ from pyvistaqt import QtInteractor
 
 from urdf_model import RobotModel, Link, Joint
 from geometry_utils import origin_to_matrix, axis_angle_matrix, normalize, R_to_rpy
+
+# ---------------------------------------------------------------------------
+# Logging: rotating file (1 MB max, 3 backups kept = auto-cleanup)
+# ---------------------------------------------------------------------------
+if getattr(sys, 'frozen', False):
+    # Running as a PyInstaller/AppImage bundle — the bundle dir is read-only
+    # (squashfs mount). Write logs to the user's local data directory instead.
+    _LOG_DIR = os.path.join(os.path.expanduser("~"), ".local", "share", "urdf_studio")
+    os.makedirs(_LOG_DIR, exist_ok=True)
+    _LOG_PATH = os.path.join(_LOG_DIR, "urdf_studio.log")
+else:
+    _LOG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "urdf_studio.log")
+_handler = logging.handlers.RotatingFileHandler(
+    _LOG_PATH, maxBytes=1_000_000, backupCount=3, encoding="utf-8"
+)
+_handler.setFormatter(logging.Formatter(
+    "%(asctime)s %(levelname)-8s %(funcName)s:%(lineno)d  %(message)s",
+    datefmt="%H:%M:%S",
+))
+log = logging.getLogger("urdf_studio")
+log.setLevel(logging.DEBUG)
+log.addHandler(_handler)
+# Also mirror WARNING+ to stderr so critical errors show in the terminal
+_stderr = logging.StreamHandler(sys.stderr)
+_stderr.setLevel(logging.WARNING)
+_stderr.setFormatter(logging.Formatter("%(levelname)s %(funcName)s: %(message)s"))
+log.addHandler(_stderr)
+log.info("URDF Studio starting — log: %s", _LOG_PATH)
 
 # ---------------------------------------------------------------------------
 # Monkey-patch for a pyvista AffineWidget3D bug that surfaces on Python 3.14:
@@ -79,21 +109,20 @@ class Scene3D:
         self.plotter.set_background("#2b2b2b")
         self.plotter.add_axes()
         self._add_floor_grid()
-        # ---- Hardware acceleration / lighting ----
-        # Add a warm key light from upper-left and a soft fill from below so
-        # mesh surfaces show curvature clearly without harsh shadows.
-        try:
-            # SSAO gives per-pixel ambient occlusion — crevices darken naturally
-            self.plotter.enable_ssao(radius=0.05, bias=0.025, kernel_size=64)
-        except Exception:
-            pass
-        # Key light (warm, from upper front-right)
+        # ---- Lighting for depth / surface-detail visibility ----
+        # Two custom lights replace the default single headlight:
+        #   - warm key light from upper-right gives directional shading
+        #   - cool fill from lower-left softens harsh shadow areas
+        # NOTE: do NOT call enable_ssao() here.  SSAO internally uses
+        # vtkHardwareSelector to gather depth info; on high-poly STL scenes
+        # this triggers the selector's 16 M-cell limit which permanently
+        # corrupts the hardware selector state and breaks all subsequent
+        # mesh picking.
         try:
             self.plotter.add_light(pv.Light(
                 position=(2, -2, 4), focal_point=(0, 0, 0),
                 color="#fff4e0", intensity=0.85,
             ))
-            # Fill light (cool, from lower left) to soften harsh shadows
             self.plotter.add_light(pv.Light(
                 position=(-3, 3, -1), focal_point=(0, 0, 0),
                 color="#c0d0ff", intensity=0.35,
@@ -708,6 +737,7 @@ class MainWindow(QtWidgets.QMainWindow):
         splitter.addWidget(self.plotter)
         self.scene = Scene3D(self.plotter)
         self._drag_in_progress = False  # True while a mesh-drag gizmo is active
+        self._pick_observer_id = None   # VTK observer id (if installed)
 
         # ---- right: property panels ----
         right = QtWidgets.QWidget()
@@ -875,12 +905,22 @@ class MainWindow(QtWidgets.QMainWindow):
     # Click-to-select: picking and selection helpers
     # ------------------------------------------------------------------ #
     def _enable_mesh_picking(self):
-        """Enable left-click mesh picking for click-to-select in the 3D view.
+        """Enable left-click mesh picking.
 
-        Always disables any existing picker first so this is safe to call
-        even if picking is already active (e.g. after a gizmo-baseline reset
-        re-enables the widget's own hardware picker).
+        Uses pyvista's hardware picker. Always disables any existing picker
+        first (idempotent) and removes any previously installed VTK observer
+        so the two don't fight.
+
+        NOTE: SSAO must NOT be active — it corrupts vtkHardwareSelector state
+        on high-poly scenes, which this picker relies on internally.
         """
+        # Tear down any custom VTK observer we may have installed previously.
+        if self._pick_observer_id is not None:
+            try:
+                self.plotter.iren.interactor.RemoveObserver(self._pick_observer_id)
+            except Exception:
+                pass
+            self._pick_observer_id = None
         try:
             self.plotter.disable_picking()
         except Exception:
@@ -894,24 +934,33 @@ class MainWindow(QtWidgets.QMainWindow):
                 show_message=False,
                 picker='hardware',
             )
+            log.debug("hardware mesh picking enabled")
         except Exception:
+            log.exception("enable_mesh_picking failed")
             traceback.print_exc()
 
     def _on_mesh_picked(self, actor):
         """Called by pyvista when the user left-clicks in the 3D view."""
-        # Ignore pick events during an active drag — the left-button-release
-        # that ends a drag must not re-trigger a new pick/selection.
+        log.debug("_on_mesh_picked: actor=%s  drag_in_progress=%s", actor, self._drag_in_progress)
         if self._drag_in_progress:
+            log.debug("pick ignored — drag in progress")
+            return
+        if actor is None:
+            log.debug("pick: actor is None")
             return
         link_name = self.scene.actor_to_link.get(actor)
+        log.debug("actor_to_link lookup: link_name=%s", link_name)
         if link_name is None:
             return
+        log.info("picked link '%s'", link_name)
         self.select_link(link_name)
 
     def select_link(self, name: str):
         """Select a link by name: update tree, show LinkPanel, and attach a
         mesh-drag gizmo (via the parent joint) if one exists."""
+        log.info("select_link: %s", name)
         if name not in self.model.links:
+            log.warning("select_link: '%s' not in model.links", name)
             return
         # Update tree selection to match (without re-triggering _on_tree_selection).
         self.tree.blockSignals(True)
@@ -926,6 +975,7 @@ class MainWindow(QtWidgets.QMainWindow):
         # Auto-attach a joint-origin gizmo so the user can drag the mesh.
         parent_joint = self.model.joint_for_child(name)
         if parent_joint is not None:
+            log.info("attaching gizmo for parent joint '%s'", parent_joint.name)
             self._start_mesh_drag(name, parent_joint)
         else:
             # Root link — no parent joint to edit via drag.
