@@ -7,6 +7,8 @@ whole sub-assemblies left disconnected from the rest of the robot. URDF
 Studio loads that anyway, tells you exactly what it had to patch, and gives
 you a real 3D editor to fix it properly and export a clean file.
 
+[![URDF Studio demo](https://img.youtube.com/vi/_9rV5eBuj7I/maxresdefault.jpg)](https://youtu.be/_9rV5eBuj7I)
+
 Tested directly against your `URDF_Convert_Body_with_leg.urdf` — on load it
 correctly flagged and fixed: 4 sets of duplicate joint names (`Revolute-4`,
 `Rigid-6`, `Revolute-7`, `Revolute-8`, each reused across 4 legs), 10 links
